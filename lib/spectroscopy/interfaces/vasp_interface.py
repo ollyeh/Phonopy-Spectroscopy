@@ -1,4 +1,4 @@
-# spectroscopy/interfaces/vasp_interface.py
+#spectroscopy/interfaces/vasp_interface.py
 
 
 # ---------

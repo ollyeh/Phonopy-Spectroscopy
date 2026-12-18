@@ -75,12 +75,12 @@ if __name__ == "__main__":
             point_group=point_group, irrep_data=irrep_data)
 
         write_structures_raman(
-            disp_sets, file_format='vasp_poscar',
+            disp_sets, file_format='elk_in',
             output_prefix=args.OutputPrefix)
 
     elif args.RunMode == 'raman_read':
         eps_tensors = read_dielectric_tensors(
-            args.RamanInputFiles, file_format='vasp_outcar')
+            args.RamanInputFiles, file_format='elk_out')
 
         run_mode_raman_read(eps_tensors, args)
 

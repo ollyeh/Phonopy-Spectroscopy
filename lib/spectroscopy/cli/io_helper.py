@@ -17,7 +17,7 @@ formats supported by the Interfaces module. """
 # -------
 
 from spectroscopy.interfaces.vasp_interface import write_poscar, parse_outcar
-
+from spectroscopy.interfaces.elk_interface import write_elk_in, parse_elk_out
 
 # ----------------------
 # Batch Structure Export
@@ -43,7 +43,7 @@ def write_structures_raman(disp_sets, file_format, output_prefix=None):
 
     # Check format support.
 
-    if file_format not in ['vasp_poscar']:
+    if file_format not in ['vasp_poscar', 'elk_in']:
         raise Exception(
             "Error: The file format '{0}' is not currently supported "
             "by this function.".format(file_format))
@@ -70,6 +70,22 @@ def write_structures_raman(disp_sets, file_format, output_prefix=None):
                     .format(index + 1, i + 1, disp_step, max_disp))
 
                 write_poscar(structure, file_name, title_line)
+    
+    elif file_format == 'elk_in':
+        # Output structures in the elk in format.
+
+        for index, _, structures, disp_steps, max_disps in disp_sets:
+            for i, (structure, disp_step, max_disp) in \
+                    enumerate(zip(structures, disp_steps, max_disps)):
+                file_name = "{0}.{1:0>4}.{2:0>3}.in".format(
+                    output_prefix, index + 1, i + 1)
+
+                title_line = (
+                    "Mode = {0:0>4}, Disp. # = {1:0>3}, Step = "
+                    "{2: 8.4f} (max. Cart. disp. = {3: 7.4f})"
+                    .format(index + 1, i + 1, disp_step, max_disp))
+
+                write_elk_in(structure, file_name, title_line)
 
 # ------------------------------
 # Batch Dielectric Tensor Import
@@ -82,7 +98,7 @@ def read_dielectric_tensors(input_files, file_format):
 
     # Check file format.
 
-    if file_format not in ['vasp_outcar']:
+    if file_format not in ['vasp_outcar', 'elk_out']:
         raise Exception(
             "Error: The file format '{0}' is currently not supported "
             "by this function.".format(file_format))
@@ -101,6 +117,20 @@ def read_dielectric_tensors(input_files, file_format):
                 input_file, extract_list=['epsilon_static'])
 
             eps_tensors.append(outcar_data['epsilon_static'])
+
+        if len(eps_tensors) > 0:
+            print("")
+
+    elif file_format == 'elk_out':
+        # Parse EPSILON_ij files from elk and obtain static dielectric constant.
+
+        for input_file in input_files:
+            print("Reading input file: {0}".format(input_file))
+
+            elk_out_data = parse_elk_out(
+                input_file, extract_list=['epsilon_static'])
+
+            eps_tensors.append(elk_out_data['epsilon_static'])
 
         if len(eps_tensors) > 0:
             print("")
